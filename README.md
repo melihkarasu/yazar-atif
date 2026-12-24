@@ -4,6 +4,7 @@ Bir akademisyenin tüm yayınlarını, H-indeksi/i10-indeksi metriklerini, yıll
 
 - **Canlı Demo (GitHub Pages):** https://melihkarasu.github.io/yazar-atif/
 - **Ana Proje (Monorepo):** [melihkarasu/VibeCodedApps](https://github.com/melihkarasu/VibeCodedApps)
+- **API Source:** OpenAlex API (api.openalex.org), Semantic Scholar API & ORCID/DOI bağlantıları
 
 ## Mimari & Gizlilik Özellikleri
 - **Sıfır Backend (Zero-Backend):** Tamamen tarayıcı üzerinde çalışır; kullanıcı verileri VibeRuntime üzerinden yalnızca localStorage içinde saklanır.
