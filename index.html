@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Akademik Yazar &amp; Tüm Yayın Atıf Röntgeni — VibeCodedApps Standalone</title>
+  <title>Akademik Yazar &amp; Yayın Atıf Röntgeni — VibeCodedApps Standalone</title>
   <!-- Self-Hosted Local Fonts (KVKK m.9 & GDPR Art. 44 — Zero External Font CDN) -->
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
   <!-- Precompiled Tailwind CSS + MK Studio Mistral Theme -->
@@ -20,26 +20,21 @@
 <body class="bg-mistral-canvas text-mistral-ink min-h-screen flex flex-col antialiased selection:bg-mistral-orange selection:text-white">
   <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full">
 <!-- Üst Başlık & Navigasyon -->
-      <div class="vibe-page-header mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center gap-3">
-            
-            <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-mistral-orange text-[11px] font-mono font-bold">Akademik</span>
-          </div>
-          <div class="flex items-center gap-3.5 mt-2">
-            <span class="vibe-header-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-mistral-ink font-editorial">Akademik Yazar & Tüm Yayın Atıf Röntgeni</h1>
-          </div>
-          <p class="text-mistral-slate text-sm mt-0.5 font-normal">
-            Bir araştırmacının tüm bilimsel yayınlarını, yayın başına atıf sayılarını, yıllık atıf tablosunu ve tüm yayınlarına gelen atıfların birleşik listesini (Scopus/Core, Crossref, PubMed ayrımıyla) inceleyin ve topluca CSV/BibTeX olarak indirin.
-          </p>
+      <div class="vibe-page-header mb-6">
+        <div class="flex items-center gap-3">
+          
+          <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-mistral-orange text-[11px] font-mono font-bold">Akademik</span>
         </div>
-
-        <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-mistral-hairline text-xs text-mistral-ink shadow-xs self-start md:self-auto shrink-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="yazar-source-badge" class="font-semibold">OpenAlex + S2 + Crossref Hazır</span>
+        <div class="flex items-center gap-3.5 mt-2">
+          <span class="vibe-header-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-mistral-ink font-editorial">Akademik Yazar & Yayın Atıf Röntgeni</h1>
+            <p class="text-mistral-slate text-sm mt-0.5 font-normal">
+              Araştırmacıların tüm bilimsel yayınlarını, yayınlarına gelen atıfları ve yıllık atıf dağılımını tek ekranda inceleyin, CSV veya BibTeX olarak indirin.
+            </p>
+          </div>
         </div>
       </div>
 
@@ -74,7 +69,7 @@
             <div>
               <label for="yazar-sort" class="akademik-label">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-                <span>Yazar Sıralama Ölçütü</span>
+                <span>Sıralama Ölçütü</span>
               </label>
               <select id="yazar-sort" class="akademik-input">
                 <option value="cited_by_count:desc">Toplam Atıf Sayısı (Yüksekten Düşüğe)</option>
@@ -112,51 +107,55 @@
         </form>
       </section>
 
-      <!-- Başlangıç Boş Durumu (Sayfa açılışında otomatik API isteği ATILMAZ) -->
+      <!-- OpenAlex API Limit Bilgilendirme Şeridi -->
+      <section id="yazar-ratelimit-banner" class="hidden mb-5 px-4 py-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-xs" role="alert">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed">
+            <svg width="16" height="16" class="w-4 h-4 mt-0.5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="yazar-ratelimit-msg">OpenAlex API kullanım limiti doldu. Lütfen daha sonra tekrar deneyin.</span>
+          </div>
+          <button type="button" id="yazar-ratelimit-close" class="px-2 py-0.5 rounded-lg text-amber-800 hover:bg-amber-200/60 text-xs font-bold cursor-pointer shrink-0" aria-label="Uyarıyı kapat">✕</button>
+        </div>
+      </section>
+
+      <!-- Başlangıç Boş Durumu -->
       <section id="yazar-initial-state" class="bg-white rounded-2xl border border-mistral-hairline p-10 sm:p-14 text-center shadow-xs mb-12">
         <div class="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200 text-mistral-orange flex items-center justify-center mx-auto mb-4">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
         </div>
-        <h2 class="text-lg font-bold text-mistral-ink font-editorial">Yazar Bazlı Yayın ve Birleşik Atıf Analizi</h2>
+        <h2 class="text-lg font-bold text-mistral-ink font-editorial">Yazar Bazlı Yayın ve Atıf Analizi</h2>
         <p class="text-xs sm:text-sm text-mistral-slate max-w-xl mx-auto mt-1.5 leading-relaxed">
-          Bir akademisyeni arayıp seçtiğinizde; yazarın <b>tüm yayınlarını ve her yayına gelen atıf sayılarını</b>, <b>yıllara göre atıf dağılım tablosunu</b> ve <b>tüm yayınlarına gelen atıfların birleşik listesini</b> (Scopus/Core, Crossref, PubMed ayrımıyla) tek ekranda görüntüleyebilir ve CSV/BibTeX olarak indirebilirsiniz.
+          Bir akademisyeni aradığınızda profili otomatik olarak açılır; <b>tüm yayınlarını</b>, <b>yayınlarına gelen atıfların derli toplu listesini</b> ve <b>yıllara göre atıf dağılımını</b> tek ekranda inceleyip CSV veya BibTeX formatında dışa aktarabilirsiniz.
         </p>
       </section>
 
       <!-- Yükleniyor Durumu -->
-      <section id="yazar-loading" class="hidden py-12 text-center">
+      <section id="yazar-loading" class="hidden py-10 text-center">
         <div class="inline-flex items-center gap-3 px-5 py-3 rounded-2xl bg-white border border-mistral-hairline shadow-xs">
           <span class="w-4 h-4 rounded-full border-2 border-mistral-orange border-t-transparent animate-spin"></span>
-          <span id="yazar-loading-text" class="text-sm font-medium text-mistral-slate">Akademisyen profilleri sorgulanıyor...</span>
+          <span id="yazar-loading-text" class="text-sm font-medium text-mistral-slate">Akademisyen profilleri aranıyor...</span>
         </div>
       </section>
 
-      <!-- 1. Aşama: Eşleşen Yazarlar Tablosu -->
-      <section id="yazar-candidates-section" class="hidden mb-8">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <h2 class="text-base font-bold text-mistral-ink font-editorial">Eşleşen Akademisyen Profilleri (İncelemek İçin Seçin)</h2>
-          <span id="yazar-candidates-count" class="text-xs font-mono text-mistral-stone"></span>
-        </div>
-        <div id="yazar-candidates-transparency" class="akademik-transparency-panel hidden">
-          <div class="akademik-transparency-header">
-            <div class="akademik-transparency-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span>Yazar Sorgusu — Çoklu API Şeffaflık Raporu</span>
-            </div>
-            <span id="yazar-candidates-transparency-summary" class="text-xs font-mono text-mistral-slate"></span>
+      <!-- 1. Aşama: Eşleşen Yazar Profilleri (Kompakt Seçici) -->
+      <section id="yazar-candidates-section" class="hidden mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h2 class="text-base font-bold text-mistral-ink font-editorial">Eşleşen Akademisyen Profilleri</h2>
+            <p class="text-xs text-mistral-slate">En uygun profil otomatik seçildi. Farklı bir profili incelemek için satırdan geçiş yapabilirsiniz.</p>
           </div>
-          <div id="yazar-candidates-provider-grid" class="akademik-provider-grid"></div>
+          <span id="yazar-candidates-count" class="text-xs font-mono text-mistral-stone bg-white px-2.5 py-1 rounded-lg border border-mistral-hairline"></span>
         </div>
         <div class="akademik-table-container">
-          <table class="akademik-table">
+          <table class="akademik-table yazar-candidates-table">
             <thead>
               <tr>
-                <th>Akademisyen Adı & ORCID</th>
-                <th>Kurum / Üniversite</th>
-                <th>Toplam Yayın</th>
-                <th>Toplam Atıf</th>
-                <th>H-İndeksi / i10</th>
-                <th>İşlem</th>
+                <th><button type="button" class="yazar-th-sort" data-sort-table="candidates" data-sort-key="display_name"><span>Akademisyen &amp; ORCID</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                <th><button type="button" class="yazar-th-sort" data-sort-table="candidates" data-sort-key="institution"><span>Kurum / Üniversite</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                <th><button type="button" class="yazar-th-sort" data-sort-table="candidates" data-sort-key="works_count"><span>Yayın</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                <th><button type="button" class="yazar-th-sort is-active" data-sort-table="candidates" data-sort-key="cited_by_count" data-sort-dir="desc"><span>Toplam Atıf</span><span class="yazar-sort-icon" aria-hidden="true">↓</span></button></th>
+                <th><button type="button" class="yazar-th-sort" data-sort-table="candidates" data-sort-key="h_index"><span>H / i10</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                <th class="col-w-150">Profil</th>
               </tr>
             </thead>
             <tbody id="yazar-candidates-tbody">
@@ -165,98 +164,98 @@
         </div>
       </section>
 
-      <!-- 2. Aşama: Seçilen Yazarın Tüm Yayınları ve Birleşik Atıf Röntgeni Paneli -->
-      <section id="yazar-profile-section" class="hidden mb-14 space-y-6">
+      <!-- 2. Aşama: Seçilen Yazarın Tüm Yayınları ve Gelen Atıflar -->
+      <section id="yazar-profile-section" class="hidden mb-14 space-y-5">
         <!-- Seçili Yazar Başlık & Özet Metrik Kartları -->
         <div class="bg-white rounded-2xl border border-mistral-hairline p-5 sm:p-6 shadow-xs">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-mistral-hairline">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-mistral-hairline">
             <div>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
                 <h2 id="prof-name" class="text-xl sm:text-2xl font-bold text-mistral-ink font-editorial">—</h2>
                 <span id="prof-orcid-badge" class="akademik-concept-chip font-mono"></span>
               </div>
-              <p id="prof-inst" class="text-xs sm:text-sm text-mistral-slate mt-1">—</p>
+              <p id="prof-inst" class="text-xs sm:text-sm text-mistral-slate mt-1.5 flex items-center gap-1.5">—</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="prof-export-works-csv" class="akademik-export-btn">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="prof-export-works-lbl">Yazarın Tüm Yayınlarını İndir (CSV)</span>
+                <span id="prof-export-works-lbl">Yayınları İndir (CSV)</span>
               </button>
               <button type="button" id="prof-export-all-cites-csv" class="akademik-export-btn">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="prof-export-cites-lbl">Tüm Yayınlarına Gelen Atıfları İndir (CSV)</span>
+                <span id="prof-export-cites-lbl">Atıfları İndir (CSV)</span>
               </button>
               <button type="button" id="prof-export-all-cites-bib" class="akademik-export-btn">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span id="prof-export-bib-lbl">Tüm Atıfları İndir (.bib)</span>
+                <span id="prof-export-bib-lbl">Atıfları İndir (.bib)</span>
               </button>
             </div>
           </div>
 
-          <div class="akademik-metrics-grid mt-4">
-            <div class="bg-stone-50 rounded-xl border border-mistral-hairline p-3.5">
-              <div class="text-xs text-mistral-stone font-semibold uppercase tracking-wider">Toplam Yayın Sayısı</div>
-              <div id="prof-stat-works" class="text-2xl font-bold text-mistral-ink font-mono mt-0.5">—</div>
+          <div class="akademik-metrics-grid mt-5">
+            <div class="yazar-metric-card">
+              <div class="text-[11px] text-mistral-stone font-semibold uppercase tracking-wider">Toplam Yayın</div>
+              <div id="prof-stat-works" class="text-2xl font-bold text-mistral-ink font-mono mt-1">—</div>
             </div>
-            <div class="bg-stone-50 rounded-xl border border-mistral-hairline p-3.5">
-              <div class="text-xs text-mistral-stone font-semibold uppercase tracking-wider">Toplam Atıf Sayısı</div>
-              <div id="prof-stat-citations" class="text-2xl font-bold text-mistral-orange font-mono mt-0.5">—</div>
+            <div class="yazar-metric-card yazar-metric-card--accent">
+              <div class="text-[11px] text-mistral-stone font-semibold uppercase tracking-wider">Toplam Atıf</div>
+              <div id="prof-stat-citations" class="text-2xl font-bold text-mistral-orange font-mono mt-1">—</div>
             </div>
-            <div class="bg-stone-50 rounded-xl border border-mistral-hairline p-3.5">
-              <div class="text-xs text-mistral-stone font-semibold uppercase tracking-wider">H-İndeksi / i10-İndeksi</div>
-              <div id="prof-stat-hindex" class="text-2xl font-bold text-emerald-700 font-mono mt-0.5">—</div>
+            <div class="yazar-metric-card">
+              <div class="text-[11px] text-mistral-stone font-semibold uppercase tracking-wider">H-İndeksi / i10</div>
+              <div id="prof-stat-hindex" class="text-2xl font-bold text-emerald-700 font-mono mt-1">—</div>
             </div>
-            <div class="bg-stone-50 rounded-xl border border-mistral-hairline p-3.5">
-              <div class="text-xs text-mistral-stone font-semibold uppercase tracking-wider">2 Yıllık Ort. Atıf Etkisi</div>
-              <div id="prof-stat-mean" class="text-2xl font-bold text-mistral-ink font-mono mt-0.5">—</div>
+            <div class="yazar-metric-card">
+              <div class="text-[11px] text-mistral-stone font-semibold uppercase tracking-wider">2 Yıllık Ort. Etki</div>
+              <div id="prof-stat-mean" class="text-2xl font-bold text-mistral-ink font-mono mt-1">—</div>
             </div>
           </div>
         </div>
 
-        <!-- Görünür İndeks & Scopus / Kaynak Doğrulama Açıklama Rehberi -->
-        <div class="akademik-legend-box">
-          <div class="akademik-legend-title">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>Yazar Yayın ve Atıf İndeks Rozetleri Rehberi (Scopus / Core / Crossref / PubMed / DOAJ)</span>
-          </div>
-          <div class="akademik-legend-grid">
+        <!-- Kompakt Açılır-Kapanır İndeks Rehberi -->
+        <details class="yazar-legend-details">
+          <summary class="yazar-legend-summary">
+            <span class="inline-flex items-center gap-2">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>İndeks Rozetleri Rehberi:</span>
+              <span class="akademik-idx-badge akademik-idx-badge--core">SCOPUS / CORE</span>
+              <span class="akademik-idx-badge akademik-idx-badge--crossref">CROSSREF</span>
+              <span class="akademik-idx-badge akademik-idx-badge--pubmed">PUBMED</span>
+              <span class="akademik-idx-badge akademik-idx-badge--doaj">DOAJ</span>
+            </span>
+            <span class="text-[11px] text-mistral-stone font-medium">Açıklamaları Gör ▾</span>
+          </summary>
+          <div class="akademik-legend-grid pt-3 mt-2.5 border-t border-amber-200/70">
             <div><span class="akademik-idx-badge akademik-idx-badge--core">SCOPUS / CORE DERGİ</span> — ISSN kayıtlı, uluslararası çekirdek hakemli dergi (CWTS Core &amp; Scopus/WoS eşdeğeri).</div>
             <div><span class="akademik-idx-badge akademik-idx-badge--crossref">CROSSREF</span> — Resmi DOI ve yayıncı referans listesi tescilli yayın.</div>
             <div><span class="akademik-idx-badge akademik-idx-badge--pubmed">PUBMED</span> — NIH / MEDLINE biyomedikal dizin kaydı.</div>
             <div><span class="akademik-idx-badge akademik-idx-badge--doaj">DOAJ</span> — Hakemli açık erişim dergi dizini.</div>
           </div>
-        </div>
+        </details>
 
-        <!-- 3 Sekmeli Görünüm: 1) Tüm Yayınları ve Atıf Sayıları | 2) Tüm Yayınlarına Gelen Birleşik Atıf Listesi | 3) Yıllara Göre Yayın & Atıf Tablosu -->
+        <!-- 3 Sekmeli Görünüm -->
         <div class="yazar-tabs-bar">
           <button type="button" data-yazar-tab="works" class="yazar-tab-btn active">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-            <span>1. Yazarın Tüm Yayınları & Yayın Başına Atıf Sayıları</span>
+            <span>Yayınlar</span>
+            <span id="tab-badge-works" class="yazar-tab-badge">—</span>
           </button>
           <button type="button" data-yazar-tab="citations" class="yazar-tab-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/><path d="m15 9 6-6"/></svg>
-            <span>2. Tüm Yayınlarına Gelen Birleşik Atıf Listesi (Atıf Yapan Eserler)</span>
+            <span>Gelen Atıflar</span>
+            <span id="tab-badge-citations" class="yazar-tab-badge">—</span>
           </button>
           <button type="button" data-yazar-tab="yearly" class="yazar-tab-btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span>3. Yıllara Göre Yayın ve Atıf Dağılım Tablosu</span>
+            <span>Yıllık Dağılım</span>
+            <span id="tab-badge-yearly" class="yazar-tab-badge">—</span>
           </button>
         </div>
 
         <!-- SEKME 1: Yazarın Tüm Yayınları Tablosu -->
         <div id="tab-panel-works">
-          <div id="yazar-works-transparency" class="akademik-transparency-panel hidden">
-            <div class="akademik-transparency-header">
-              <div class="akademik-transparency-title">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span>Yayınlar Sorgusu — Çoklu API Şeffaflık Raporu</span>
-              </div>
-              <span id="yazar-works-transparency-summary" class="text-xs font-mono text-mistral-slate"></span>
-            </div>
-            <div id="yazar-works-provider-grid" class="akademik-provider-grid"></div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span id="works-filter-summary" class="text-xs font-semibold text-mistral-slate">Yazarın yayın portföyü</span>
+          <div class="yazar-toolbar">
+            <span id="works-filter-summary" class="text-xs sm:text-sm font-semibold text-mistral-ink">Yazarın yayın portföyü</span>
             <div class="flex flex-wrap items-center gap-2">
               <select id="works-index-filter" class="akademik-page-btn">
                 <option value="all">Tüm İndeksler</option>
@@ -278,12 +277,13 @@
             <table class="akademik-table">
               <thead>
                 <tr>
-                  <th style="width: 85px;">Yıl & Tür</th>
-                  <th style="width: 36%;">Yayın Başlığı & DOI</th>
-                  <th style="width: 20%;">Ortak Yazarlar</th>
-                  <th style="width: 20%;">Dergi & İndeks Kaynağı</th>
-                  <th style="width: 95px;">Gelen Atıf</th>
-                  <th style="width: 145px;">Erişim & Atıflar</th>
+                  <th class="col-w-72"><button type="button" class="yazar-th-sort" data-sort-table="works" data-sort-key="publication_year"><span>Yıl</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-98"><button type="button" class="yazar-th-sort" data-sort-table="works" data-sort-key="type"><span>Tür</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-34p"><button type="button" class="yazar-th-sort" data-sort-table="works" data-sort-key="title"><span>Yayın Başlığı &amp; DOI</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-19p"><button type="button" class="yazar-th-sort" data-sort-table="works" data-sort-key="authors"><span>Ortak Yazarlar</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-19p"><button type="button" class="yazar-th-sort" data-sort-table="works" data-sort-key="venue"><span>Dergi &amp; İndeks</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-98"><button type="button" class="yazar-th-sort is-active" data-sort-table="works" data-sort-key="cited_by_count" data-sort-dir="desc"><span>Gelen Atıf</span><span class="yazar-sort-icon" aria-hidden="true">↓</span></button></th>
+                  <th class="col-w-145">Erişim &amp; Atıflar</th>
                 </tr>
               </thead>
               <tbody id="yazar-works-tbody">
@@ -299,31 +299,27 @@
           </div>
         </div>
 
-        <!-- SEKME 2: Yazarın Tüm Yayınlarına Gelen Birleşik Atıf Listesi Tablosu -->
+        <!-- SEKME 2: Yazarın Yayınlarına Gelen Birleşik Atıf Listesi -->
         <div id="tab-panel-citations" class="hidden">
-          <div id="yazar-cites-transparency" class="akademik-transparency-panel hidden">
-            <div class="akademik-transparency-header">
-              <div class="akademik-transparency-title">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                <span>Birleşik Atıf Sorgusu — Çoklu API Şeffaflık Raporu</span>
-              </div>
-              <span id="yazar-cites-transparency-summary" class="text-xs font-mono text-mistral-slate"></span>
-            </div>
-            <div id="yazar-cites-provider-grid" class="akademik-provider-grid"></div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="yazar-toolbar">
             <div>
-              <span class="text-xs font-bold text-mistral-ink block">Yazarın Yayınlarına Atıf Yapan Tüm Makaleler (Birleşik Liste)</span>
-              <span id="all-cites-summary" class="text-xs font-mono text-mistral-orange"></span>
+              <span class="text-xs sm:text-sm font-bold text-mistral-ink block">Yazarın Yayınlarına Gelen Atıflar</span>
+              <span id="all-cites-summary" class="text-xs font-mono text-mistral-orange">Atıf kayıtları hazırlanıyor...</span>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <select id="all-cites-work-filter" class="akademik-page-btn yazar-filter-select" aria-label="Yayına göre atıf filtrele">
+                <option value="all">Tüm Yayınlarına Gelen Atıflar</option>
+              </select>
               <select id="all-cites-index-filter" class="akademik-page-btn">
-                <option value="all">Tüm Atıf İndeksleri</option>
-                <option value="journal_core">Yalnızca Scopus / Core Hakemli Dergi Atıfları</option>
+                <option value="all">Tüm İndeksler</option>
+                <option value="journal_core">Scopus / Core Dergi Atıfları</option>
                 <option value="crossref">Crossref (DOI) Atıfları</option>
                 <option value="pubmed">PubMed Atıfları</option>
                 <option value="doaj">DOAJ Atıfları</option>
                 <option value="arxiv">arXiv Ön Baskı Atıfları</option>
+              </select>
+              <select id="all-cites-year-filter" class="akademik-page-btn" aria-label="Yıla göre atıf filtrele">
+                <option value="all">Tüm Yıllar</option>
               </select>
               <select id="all-cites-per-page" class="akademik-page-btn font-mono">
                 <option value="25">25 / sayfa</option>
@@ -333,27 +329,14 @@
             </div>
           </div>
 
-          <div class="akademik-table-container">
-            <table class="akademik-table">
-              <thead>
-                <tr>
-                  <th style="width: 75px;">Atıf Yılı</th>
-                  <th style="width: 30%;">Atıf Yapan Yayın Başlığı & DOI</th>
-                  <th style="width: 18%;">Atıf Yapan Yazarlar & Kurum</th>
-                  <th style="width: 18%;">Atıf Yapan Dergi & İndeks</th>
-                  <th style="width: 24%;">Yazarın Hangi Yayınına Atıf Yapıldı?</th>
-                  <th style="width: 80px;">Atıf</th>
-                </tr>
-              </thead>
-              <tbody id="yazar-all-cites-tbody">
-              </tbody>
-            </table>
-            <div class="akademik-pagination-bar">
-              <div id="all-cites-page-info" class="font-mono text-xs">Sayfa 1</div>
-              <div class="akademik-page-controls">
-                <button type="button" id="all-cites-prev-btn" class="akademik-page-btn" disabled>Önceki Sayfa</button>
-                <button type="button" id="all-cites-next-btn" class="akademik-page-btn" disabled>Sonraki Sayfa</button>
-              </div>
+          <div id="yazar-grouped-cites-container" class="space-y-4">
+          </div>
+
+          <div class="akademik-pagination-bar rounded-2xl border border-mistral-hairline mt-4 shadow-xs">
+            <div id="all-cites-page-info" class="font-mono text-xs">Sayfa 1</div>
+            <div class="akademik-page-controls">
+              <button type="button" id="all-cites-prev-btn" class="akademik-page-btn" disabled>Önceki Sayfa</button>
+              <button type="button" id="all-cites-next-btn" class="akademik-page-btn" disabled>Sonraki Sayfa</button>
             </div>
           </div>
         </div>
@@ -364,10 +347,10 @@
             <table class="akademik-table">
               <thead>
                 <tr>
-                  <th>Yıl</th>
-                  <th>O Yıldaki Yayın Sayısı</th>
-                  <th>O Yılda Gelen Toplam Atıf Sayısı</th>
-                  <th>Toplam Atıf İçindeki Payı (%)</th>
+                  <th class="col-w-95"><button type="button" class="yazar-th-sort is-active" data-sort-table="yearly" data-sort-key="year" data-sort-dir="desc"><span>Yıl</span><span class="yazar-sort-icon" aria-hidden="true">↓</span></button></th>
+                  <th class="col-w-145"><button type="button" class="yazar-th-sort" data-sort-table="yearly" data-sort-key="works_count"><span>Yayın Sayısı</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th class="col-w-155"><button type="button" class="yazar-th-sort" data-sort-table="yearly" data-sort-key="cited_by_count"><span>Gelen Atıf</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
+                  <th><button type="button" class="yazar-th-sort" data-sort-table="yearly" data-sort-key="share"><span>Atıf Yoğunluğu &amp; Pay (%)</span><span class="yazar-sort-icon" aria-hidden="true">↕</span></button></th>
                 </tr>
               </thead>
               <tbody id="yazar-yearly-tbody">
@@ -393,11 +376,11 @@
             <table class="akademik-subtable">
               <thead>
                 <tr>
-                  <th style="width: 65px;">Yıl</th>
-                  <th>Bu Yayına Atıf Yapan Makale & DOI</th>
-                  <th>Yazarlar & Kurum</th>
-                  <th>Dergi & İndeks Kaynağı</th>
-                  <th style="width: 80px;">Atıf</th>
+                  <th class="col-w-65">Yıl</th>
+                  <th>Bu Yayına Atıf Yapan Yayın (APA 7)</th>
+                  <th>Yazarlar &amp; Kurum</th>
+                  <th>Dergi &amp; İndeks</th>
+                  <th class="col-w-80">Atıf</th>
                 </tr>
               </thead>
               <tbody id="dlg-work-cites-tbody">
@@ -412,7 +395,7 @@
   <footer class="bg-mistral-cream border-t border-mistral-beige-deep py-5 px-4 sm:px-6 text-mistral-slate text-xs">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
       <span>MK Studio · Zero-Backend Standalone Edition (Veriler yalnızca tarayıcınızda saklanır)</span>
-      <a href="https://github.com/melihkarasu/VibeCodedApps" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">VibeCodedApps Monorepo &rarr;</a>
+      <a href="https://github.com/melihkarasu" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">GitHub Profilim &rarr;</a>
     </div>
   </footer>
   <script src="js/app.js" defer></script>

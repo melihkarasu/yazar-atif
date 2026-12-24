@@ -13,3 +13,7 @@ Bir akademisyenin tüm yayınlarını, H-indeksi/i10-indeksi metriklerini, yıll
 ```bash
 npx serve .
 ```
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.
